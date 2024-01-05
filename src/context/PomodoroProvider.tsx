@@ -1,29 +1,13 @@
 /* eslint-disable @typescript-eslint/restrict-plus-operands */
-import { ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
+import {ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
 import { PomodoroState } from '../types/pomodoro-state';
 import { PomodoroTypes } from '../types/pomodoro-types';
+import { ActionType } from '../types/pomodoro-action-type';
 
-interface ContextProps {
-    current: PomodoroState,
-    isPaused: boolean,
-    pausePomodoro: (value?: boolean) => void;
-    nextPomodoro: () => void;
-}
+
 
 interface Props {
     children: ReactNode
-}
-
-enum ActionType {
-    timer_next,
-    timer,
-    minutes,
-    pomodoro_lenght,
-    short_break,
-    long_break,
-    until_long_break,
-    count,
-    paused
 }
 
 interface Action {
@@ -31,17 +15,28 @@ interface Action {
     payload?: unknown
 }
 
-interface State extends PomodoroState {
+interface PomodoroOptions {
     isPaused: boolean;
-    pomodoroLenght: number;
-    shortBreak: number;
-    longBreak: number;
+    focusLenght: number;
+    shortBreakLenght: number;
+    longBreakLenght: number;
     untilLongBreak: number;
+}
+
+interface State extends PomodoroState, PomodoroOptions {
     count: number;
     timer: number | undefined
 }
 
+type dispatchAction = (type: ActionType, payload: (number | boolean)) => void;
 
+interface ContextProps {
+    options: PomodoroOptions;
+    current: PomodoroState;
+    pausePomodoro: (value?: boolean) => void;
+    nextPomodoro: () => void;
+    dispatch: dispatchAction;
+}
 
 const PomodoroContext = createContext<ContextProps | undefined>(undefined);
 
@@ -50,29 +45,21 @@ function reducer(state: State, { type, payload }: Action) {
     switch (type) {
         case ActionType.timer_next: {
 
-            if (state.seconds === 59) {
-                state.minutes++;
-                state.seconds = 0;
-            } else {
-                state.seconds++;
+            state.seconds = state.seconds === 59 ? 0 : state.seconds + 1;
+            !state.seconds && state.minutes++;
+
+            const isEnd = (t: PomodoroTypes, m: number) => (t === state.type && state.minutes === m && state.seconds);
+
+            if (isEnd(PomodoroTypes.focus, state.focusLenght)) {
+                state.seconds = state.minutes = 0;
+                state.count = state.count + 1 === state.untilLongBreak ? 0 : state.count + 1;
+                state.type = state.count ? PomodoroTypes.short_break : PomodoroTypes.long_break;
             }
 
-            if (state.type === PomodoroTypes.focus && state.minutes === state.pomodoroLenght) {
-                state.minutes = 0;
-                state.seconds = 0;
-                state.count++;
-                const isLongBreak = state.count === state.untilLongBreak;
-                if (isLongBreak) state.count = 0;
-                state.type = isLongBreak ? PomodoroTypes.long_break : PomodoroTypes.short_break;
-            }
-
-            const isEndShortBreak = state.type === PomodoroTypes.short_break && state.minutes === state.shortBreak;
-            const isEndLongBreak = state.type === PomodoroTypes.long_break && state.minutes === state.longBreak;
-
-            if (isEndLongBreak || isEndShortBreak) {
+            if (isEnd(PomodoroTypes.short_break, state.shortBreakLenght) ||
+                isEnd(PomodoroTypes.long_break, state.longBreakLenght)) {
+                state.seconds = state.minutes = 0;
                 state.type = PomodoroTypes.focus;
-                state.minutes = 0;
-                state.seconds = 0;
             }
 
             return { ...state };
@@ -83,14 +70,14 @@ function reducer(state: State, { type, payload }: Action) {
         case ActionType.minutes:
             state.minutes = payload as number;
             return { ...state };
-        case ActionType.pomodoro_lenght:
-            state.pomodoroLenght = payload as number;
+        case ActionType.focus_length:
+            state.focusLenght = payload as number;
             return { ...state }
-        case ActionType.short_break:
-            state.shortBreak = payload as number;
+        case ActionType.short_break_length:
+            state.shortBreakLenght = payload as number;
             return { ...state }
-        case ActionType.long_break:
-            state.longBreak = payload as number;
+        case ActionType.long_break_length:
+            state.longBreakLenght = payload as number;
             return { ...state }
         case ActionType.until_long_break:
             state.untilLongBreak = payload as number;
@@ -113,9 +100,9 @@ export function PomodoroProvider({ children }: Props) {
         minutes: 0,
         seconds: 0,
         type: PomodoroTypes.focus,
-        pomodoroLenght: 25,
-        shortBreak: 5,
-        longBreak: 15,
+        focusLenght: 25,
+        shortBreakLenght: 5,
+        longBreakLenght: 15,
         untilLongBreak: 4,
         count: 0,
         isPaused: true,
@@ -147,24 +134,39 @@ export function PomodoroProvider({ children }: Props) {
         clearTimer();
 
         const values = {
-            [PomodoroTypes.focus]: state.pomodoroLenght,
-            [PomodoroTypes.long_break]: state.longBreak,
-            [PomodoroTypes.short_break]: state.shortBreak
+            [PomodoroTypes.focus]: state.focusLenght,
+            [PomodoroTypes.long_break]: state.longBreakLenght,
+            [PomodoroTypes.short_break]: state.shortBreakLenght
         };
 
         pausePomodoro(true);
         dispatch({ type: ActionType.minutes, payload: values[state.type] });
         dispatch({ type: ActionType.timer_next });
 
-    }, [clearTimer, pausePomodoro, state.longBreak, state.pomodoroLenght, state.shortBreak, state.type]);
+    }, [clearTimer, pausePomodoro, state.longBreakLenght, state.focusLenght, state.shortBreakLenght, state.type]);
+
 
     const value = useMemo<ContextProps>(() => {
-        const { minutes, seconds, type, isPaused } = state;
+
+        const {
+            minutes,
+            seconds,
+            type,
+            isPaused,
+            focusLenght,
+            shortBreakLenght,
+            longBreakLenght,
+            untilLongBreak
+        } = state;
+
+        const _dispatch:dispatchAction = (type,payload) => dispatch({ type, payload });
+
         return {
             current: { minutes, seconds, type },
-            isPaused,
+            options: { focusLenght, shortBreakLenght, longBreakLenght, untilLongBreak, isPaused },
             nextPomodoro,
-            pausePomodoro
+            pausePomodoro,
+            dispatch: _dispatch
         }
     }, [nextPomodoro, pausePomodoro, state]);
 

@@ -1,10 +1,14 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  darkMode: 'class',
   theme: {
     extend: {
-      fontFamily:{
-        roboto: ['roboto', 'sans-serif'],
+      fontFamily: {
+        roboto: ["roboto", "sans-serif"],
+      },
+      boxShadow: {
+        primary: "0px 5.5px 16px rgba(0, 0, 0, 0.19)",
       },
       colors: {
         gray: {

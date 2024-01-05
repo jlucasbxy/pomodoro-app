@@ -2,7 +2,7 @@
 export interface Colors{
     bgPrimary:string,
     bgSecondary:string,
-    bgTertiary:string
+    bgTertiary:string,
+    bdPrimary:string,
     textColor:string,
-    borderColor:string,
 }

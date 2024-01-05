@@ -28,7 +28,7 @@ export default function PomodoroType({ type }: Props) {
                 gap-2 
                 font-roboto
                 ${colors.textColor}
-                ${colors.borderColor}`}
+                ${colors.bdPrimary}`}
         >
             {icon} {name}
         </span>
