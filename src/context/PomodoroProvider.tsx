@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/restrict-plus-operands */
-import {ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
+import { ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import { PomodoroState } from '../types/pomodoro-state';
 import { PomodoroTypes } from '../types/pomodoro-types';
 import { ActionType } from '../types/pomodoro-action-type';
-
-
+import { useAudioContext } from './AudioProvider';
+import { useNotification } from '../hooks/useNotification';
 
 interface Props {
     children: ReactNode
@@ -21,11 +21,14 @@ interface PomodoroOptions {
     shortBreakLenght: number;
     longBreakLenght: number;
     untilLongBreak: number;
+    autoResumeTimer: boolean;
+    sound: boolean;
+    notification: boolean
 }
 
 interface State extends PomodoroState, PomodoroOptions {
     count: number;
-    timer: number | undefined
+    timer: number | null
 }
 
 type dispatchAction = (type: ActionType, payload: (number | boolean)) => void;
@@ -46,7 +49,7 @@ function reducer(state: State, { type, payload }: Action) {
         case ActionType.timer_next: {
 
             state.seconds = state.seconds === 59 ? 0 : state.seconds + 1;
-            !state.seconds && state.minutes++;
+            if (!state.seconds) state.minutes++;
 
             const isEnd = (t: PomodoroTypes, m: number) => (t === state.type && state.minutes === m && state.seconds);
 
@@ -65,7 +68,11 @@ function reducer(state: State, { type, payload }: Action) {
             return { ...state };
         }
         case ActionType.timer:
-            state.timer = payload as (number | undefined);
+            state.timer = payload as number;
+            return { ...state };
+        case ActionType.timer_clear:
+            state.timer && clearInterval(state.timer);
+            state.timer = null;
             return { ...state };
         case ActionType.minutes:
             state.minutes = payload as number;
@@ -88,8 +95,15 @@ function reducer(state: State, { type, payload }: Action) {
         case ActionType.paused:
             state.isPaused = payload as boolean;
             return { ...state }
-        default:
-            throw new Error("reducer not found");
+        case ActionType.auto_resume_timer:
+            state.autoResumeTimer = payload as boolean;
+            return { ...state }
+        case ActionType.sound:
+            state.sound = payload as boolean;
+            return { ...state }
+        case ActionType.notification:
+            state.notification = payload as boolean;
+            return { ...state }
     }
 
 }
@@ -106,22 +120,56 @@ export function PomodoroProvider({ children }: Props) {
         untilLongBreak: 4,
         count: 0,
         isPaused: true,
-        timer: undefined
+        timer: null,
+        autoResumeTimer: false,
+        sound: true,
+        notification: true
     });
 
+    const { playAudio } = useAudioContext();
+    const { notify } = useNotification();
+    const oldTypeRef = useRef(state.type);
 
     const createTimer = useCallback(() => {
-        const interval = setInterval(() => dispatch({ type: ActionType.timer_next }), 1000);
+        const interval = setInterval(() => dispatch({ type: ActionType.timer_next }), 5);
         dispatch({ type: ActionType.timer, payload: interval });
     }, []);
 
-    const clearTimer = useCallback(() => {
-        state.timer !== undefined && clearInterval(state.timer);
-        dispatch({ type: ActionType.timer, payload: undefined });
-    }, [state.timer]);
+    const clearTimer = useCallback(() => dispatch({ type: ActionType.timer_clear }), []);
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    useEffect(() => clearTimer, []);
+    const notifyPomodoro = useCallback((type: PomodoroTypes) => {
+
+        const messages = {
+            [PomodoroTypes.focus]: {
+                title: 'Focus',
+                body: 'O pomodoro acabou'
+            },
+            [PomodoroTypes.short_break]: {
+                title: 'Short Break',
+                body: 'A pausa acabou'
+            },
+            [PomodoroTypes.long_break]: {
+                title: 'Long Break',
+                body: 'A pausa acabou'
+            }
+        }
+
+        notify({ icon: '', ...messages[type] });
+    }, [notify]);
+
+    useEffect(() => clearTimer, [clearTimer]);
+
+    useEffect(() => {
+        if (oldTypeRef.current !== state.type) {
+            if (!state.autoResumeTimer) {
+                clearTimer();
+                dispatch({ type: ActionType.paused, payload: true });
+            }
+            if (state.sound) playAudio();
+            if (state.notification) notifyPomodoro(state.type);
+            oldTypeRef.current = state.type;
+        }
+    }, [clearTimer, notify, notifyPomodoro, playAudio, state.autoResumeTimer, state.notification, state.sound, state.type])
 
     const pausePomodoro = useCallback((value?: boolean) => {
         value = value === undefined ? !state.isPaused : value
@@ -156,14 +204,17 @@ export function PomodoroProvider({ children }: Props) {
             focusLenght,
             shortBreakLenght,
             longBreakLenght,
-            untilLongBreak
+            untilLongBreak,
+            autoResumeTimer,
+            sound,
+            notification
         } = state;
 
-        const _dispatch:dispatchAction = (type,payload) => dispatch({ type, payload });
+        const _dispatch: dispatchAction = (type, payload) => dispatch({ type, payload });
 
         return {
             current: { minutes, seconds, type },
-            options: { focusLenght, shortBreakLenght, longBreakLenght, untilLongBreak, isPaused },
+            options: { focusLenght, shortBreakLenght, longBreakLenght, untilLongBreak, isPaused, autoResumeTimer, sound, notification },
             nextPomodoro,
             pausePomodoro,
             dispatch: _dispatch

@@ -1,6 +1,7 @@
 
 
 export enum ActionType {
+    timer_clear,
     timer_next,
     timer,
     minutes,
@@ -8,6 +9,9 @@ export enum ActionType {
     short_break_length,
     long_break_length,
     until_long_break,
+    auto_resume_timer,
     count,
-    paused
+    paused,
+    sound,
+    notification
 }

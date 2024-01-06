@@ -20,15 +20,18 @@ export function PomodoroOptions({ onClose }: Props) {
     const wrapperRef = useRef({} as HTMLDivElement);
 
     const portalRoot = document.getElementById("portal-root") as HTMLElement;
-    const { focusLenght, untilLongBreak, shortBreakLenght, longBreakLenght } = options;
+    const { focusLenght, untilLongBreak, shortBreakLenght, longBreakLenght, autoResumeTimer, sound ,notification} = options;
 
-    const handleCloseWrapper: MouseEventHandler = ({ target }) => (target === wrapperRef.current && onClose());
+    const handleCloseWrapper: MouseEventHandler = ({ target }) => { if (target === wrapperRef.current) onClose(); };
 
     const handleDarkMode = useCallback((value: boolean) => setDarkMode(value), [setDarkMode]);
     const handleFocusLenght = useCallback((payload: number) => dispatch(ActionType.focus_length, payload), [dispatch]);
     const handleUntilLongBreak = useCallback((payload: number) => dispatch(ActionType.focus_length, payload), [dispatch]);
     const handleShortBreakLenght = useCallback((payload: number) => dispatch(ActionType.focus_length, payload), [dispatch]);
     const handleLongBreakLenght = useCallback((payload: number) => dispatch(ActionType.focus_length, payload), [dispatch]);
+    const handleAutoResumeTimer = useCallback((payload: boolean) => dispatch(ActionType.auto_resume_timer, payload), [dispatch]);
+    const handleSound = useCallback((payload: boolean) => dispatch(ActionType.sound, payload), [dispatch]);
+    const handleNotification = useCallback((payload: boolean) => dispatch(ActionType.notification, payload), [dispatch]);
 
     return createPortal(
         <div
@@ -91,24 +94,24 @@ export function PomodoroOptions({ onClose }: Props) {
 
                 <PomodoroOptionItem label='Auto resume timer'>
                     <Switch
-                        value={false}
-                        onChange={() => console.log("switched")}
+                        value={autoResumeTimer}
+                        onChange={handleAutoResumeTimer}
                         className={colors.bgTertiary}
                     />
                 </PomodoroOptionItem>
 
                 <PomodoroOptionItem label='Sound'>
                     <Switch
-                        value={false}
-                        onChange={() => console.log("switched")}
+                        value={sound}
+                        onChange={handleSound}
                         className={colors.bgTertiary}
                     />
                 </PomodoroOptionItem>
 
                 <PomodoroOptionItem label='Notifications'>
                     <Switch
-                        value={false}
-                        onChange={() => console.log("switched")}
+                        value={notification}
+                        onChange={handleNotification}
                         className={colors.bgTertiary}
                     />
                 </PomodoroOptionItem>
