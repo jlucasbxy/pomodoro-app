@@ -22,7 +22,7 @@ export function PomodoroOptions({ onClose }: Props) {
     const portalRoot = document.getElementById("portal-root") as HTMLElement;
     const { focusLenght, untilLongBreak, shortBreakLenght, longBreakLenght, autoResumeTimer, sound ,notification} = options;
 
-    const handleCloseWrapper: MouseEventHandler = ({ target }) => { if (target === wrapperRef.current) onClose(); };
+    const handleCloseWrapper: MouseEventHandler = ({ target }) => { target === wrapperRef.current && onClose(); };
 
     const handleDarkMode = useCallback((value: boolean) => setDarkMode(value), [setDarkMode]);
     const handleFocusLenght = useCallback((payload: number) => dispatch(ActionType.focus_length, payload), [dispatch]);
@@ -65,6 +65,8 @@ export function PomodoroOptions({ onClose }: Props) {
                         value={focusLenght}
                         color={colors.textColor}
                         onChange={handleFocusLenght}
+                        min={1}
+                        max={99}
                     />
                 </PomodoroOptionItem>
 
@@ -73,6 +75,8 @@ export function PomodoroOptions({ onClose }: Props) {
                         value={untilLongBreak}
                         color={colors.textColor}
                         onChange={handleUntilLongBreak}
+                        min={1}
+                        max={99}
                     />
                 </PomodoroOptionItem>
 
@@ -81,6 +85,8 @@ export function PomodoroOptions({ onClose }: Props) {
                         value={shortBreakLenght}
                         color={colors.textColor}
                         onChange={handleShortBreakLenght}
+                        min={1}
+                        max={99}
                     />
                 </PomodoroOptionItem>
 
@@ -89,6 +95,8 @@ export function PomodoroOptions({ onClose }: Props) {
                         value={longBreakLenght}
                         color={colors.textColor}
                         onChange={handleLongBreakLenght}
+                        min={1}
+                        max={99}
                     />
                 </PomodoroOptionItem>
 

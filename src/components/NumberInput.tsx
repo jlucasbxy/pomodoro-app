@@ -5,19 +5,26 @@ import Arrow from "./icons/Arrow";
 interface Props {
     value: number;
     onChange: (value: number) => void;
-    color: string
+    color: string;
+    min?: number,
+    max?: number
 }
 
 export default function NumberInput(props: Props) {
 
-    const { value, onChange, color } = props;
+    const { value, onChange, color, min, max } = props;
 
     const inputRef = useRef({} as HTMLInputElement);
 
-
     function handleChange(num = 0) {
-        const value = parseInt(inputRef.current.value);
-        onChange(value + num);
+        const { value } = inputRef.current;
+        let newValue = (value === '-' || !value) ? 0 : parseInt(value);
+        if (isNaN(newValue)) return;
+        newValue += num;
+        if (min && max && !(min <= newValue && newValue <= max)) return;
+        if (min && !(min <= newValue)) return;
+        if (max && !(newValue <= max)) return;
+        onChange(newValue);
     }
 
     const border = 'border-black-alpha-200 dark:border-white-alpha-200';
@@ -28,8 +35,6 @@ export default function NumberInput(props: Props) {
                 type="text"
                 value={value}
                 onChange={() => handleChange()}
-                min={1}
-                max={99}
                 ref={inputRef}
                 className={`w-[66px] font-roboto text-center h-[40px] ${color} dark:text-red-50 border-solid ${border} outline-none bg-transparent`}
                 style={{

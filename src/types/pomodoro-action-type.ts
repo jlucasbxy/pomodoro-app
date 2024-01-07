@@ -13,5 +13,6 @@ export enum ActionType {
     count,
     paused,
     sound,
-    notification
+    notification,
+    options
 }

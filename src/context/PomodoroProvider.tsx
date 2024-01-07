@@ -5,6 +5,7 @@ import { PomodoroTypes } from '../types/pomodoro-types';
 import { ActionType } from '../types/pomodoro-action-type';
 import { useAudioContext } from './AudioProvider';
 import { useNotification } from '../hooks/useNotification';
+import PomoIcon from '../assets/PomoIcon.svg';
 
 interface Props {
     children: ReactNode
@@ -31,7 +32,7 @@ interface State extends PomodoroState, PomodoroOptions {
     timer: number | null
 }
 
-type dispatchAction = (type: ActionType, payload: (number | boolean)) => void;
+type dispatchAction = (type: ActionType, payload: (number | boolean | PomodoroOptions)) => void;
 
 interface ContextProps {
     options: PomodoroOptions;
@@ -104,6 +105,8 @@ function reducer(state: State, { type, payload }: Action) {
         case ActionType.notification:
             state.notification = payload as boolean;
             return { ...state }
+        case ActionType.options:
+            return { ...state, ...payload as PomodoroOptions }
     }
 
 }
@@ -154,7 +157,7 @@ export function PomodoroProvider({ children }: Props) {
             }
         }
 
-        notify({ icon: '', ...messages[type] });
+        notify({ icon: PomoIcon, ...messages[type] });
     }, [notify]);
 
     useEffect(() => clearTimer, [clearTimer]);
@@ -169,7 +172,7 @@ export function PomodoroProvider({ children }: Props) {
             if (state.notification) notifyPomodoro(state.type);
             oldTypeRef.current = state.type;
         }
-    }, [clearTimer, notify, notifyPomodoro, playAudio, state.autoResumeTimer, state.notification, state.sound, state.type])
+    }, [clearTimer, notify, notifyPomodoro, playAudio, state.autoResumeTimer, state.notification, state.sound, state.type]);
 
     const pausePomodoro = useCallback((value?: boolean) => {
         value = value === undefined ? !state.isPaused : value
@@ -193,6 +196,7 @@ export function PomodoroProvider({ children }: Props) {
 
     }, [clearTimer, pausePomodoro, state.longBreakLenght, state.focusLenght, state.shortBreakLenght, state.type]);
 
+    const _dispatch: dispatchAction = useCallback((type, payload) => dispatch({ type, payload }),[]);
 
     const value = useMemo<ContextProps>(() => {
 
@@ -210,7 +214,6 @@ export function PomodoroProvider({ children }: Props) {
             notification
         } = state;
 
-        const _dispatch: dispatchAction = (type, payload) => dispatch({ type, payload });
 
         return {
             current: { minutes, seconds, type },
@@ -219,7 +222,7 @@ export function PomodoroProvider({ children }: Props) {
             pausePomodoro,
             dispatch: _dispatch
         }
-    }, [nextPomodoro, pausePomodoro, state]);
+    }, [_dispatch, nextPomodoro, pausePomodoro, state]);
 
     return (
         <PomodoroContext.Provider value={value}>
