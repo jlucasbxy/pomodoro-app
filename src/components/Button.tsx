@@ -7,9 +7,7 @@ interface Props {
     className: string
 }
 
-export default function Button(props: Props) {
-
-    const { children, onClick, className } = props;
+export default function Button({ children, onClick, className }: Props) {
 
     return (
         <button onClick={() => onClick?.()} className={`flex h-min items-center justify-center ${className}`}>

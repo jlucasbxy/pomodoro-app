@@ -1,7 +1,6 @@
 
 
 export interface PomodoroOptions {
-    isPaused: boolean;
     focusLenght: number;
     shortBreakLenght: number;
     longBreakLenght: number;

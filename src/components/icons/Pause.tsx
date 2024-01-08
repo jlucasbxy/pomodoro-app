@@ -1,12 +1,7 @@
+import { IconProps } from "../../types/icon-props";
 
 
-interface Props {
-    color: string
-}
-
-export default function Pause(props: Props) {
-
-    const { color } = props;
+export default function Pause({ color }: IconProps) {
 
     return (
         <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">

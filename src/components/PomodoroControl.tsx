@@ -17,7 +17,7 @@ export default function PomodoroControl(props: Props) {
 
     const { onPause, onNext, onOptions ,paused} = props;
     const { colors } = useColorsContext();
-    const buttonStyles = `p-6 rounded-3xl ${colors.bgSecondary}`
+    const buttonStyles = `p-6 rounded-3xl ${colors.bgSecondary}`;
 
     return (
         <div className="flex gap-4 items-center">

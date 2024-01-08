@@ -5,11 +5,7 @@ interface Props {
     className?: string;
 }
 
-export default function Switch(props: Props) {
-
-    const { onChange, className, value } = props;
-
-    const enabled = value ? 'translate-x-[14px]' : 'translate-x-0';
+export default function Switch({ onChange, className, value }: Props) {
 
     return (
         <span
@@ -18,7 +14,7 @@ export default function Switch(props: Props) {
             onClick={() => onChange(!value)}
         >
             <span className={`w-[16px] h-[16px] trasition-all duration-150
-                              ease-out inline-block rounded-full ${enabled} ${className || ''}`}>
+                              ease-out inline-block rounded-full ${value ? 'translate-x-[14px]' : 'translate-x-0'} ${className || ''}`}>
             </span>
         </span>
     )

@@ -17,7 +17,6 @@ interface Action {
 }
 
 interface PomodoroOptions {
-    isPaused: boolean;
     focusLenght: number;
     shortBreakLenght: number;
     longBreakLenght: number;
@@ -32,7 +31,7 @@ interface State extends PomodoroState, PomodoroOptions {
     timer: number | null
 }
 
-type dispatchAction = (type: ActionType, payload: (number | boolean | PomodoroOptions)) => void;
+type dispatchAction = (type: ActionType, payload: (number | boolean | PomodoroOptions)) => (void);
 
 interface ContextProps {
     options: PomodoroOptions;
@@ -94,7 +93,7 @@ function reducer(state: State, { type, payload }: Action) {
             state.count = payload as number;
             return { ...state }
         case ActionType.paused:
-            state.isPaused = payload as boolean;
+            state.paused = payload as boolean;
             return { ...state }
         case ActionType.auto_resume_timer:
             state.autoResumeTimer = payload as boolean;
@@ -122,7 +121,7 @@ export function PomodoroProvider({ children }: Props) {
         longBreakLenght: 15,
         untilLongBreak: 4,
         count: 0,
-        isPaused: true,
+        paused: true,
         timer: null,
         autoResumeTimer: false,
         sound: true,
@@ -134,7 +133,7 @@ export function PomodoroProvider({ children }: Props) {
     const oldTypeRef = useRef(state.type);
 
     const createTimer = useCallback(() => {
-        const interval = setInterval(() => dispatch({ type: ActionType.timer_next }), 5);
+        const interval = setInterval(() => dispatch({ type: ActionType.timer_next }), 1000);
         dispatch({ type: ActionType.timer, payload: interval });
     }, []);
 
@@ -163,7 +162,7 @@ export function PomodoroProvider({ children }: Props) {
     useEffect(() => clearTimer, [clearTimer]);
 
     useEffect(() => {
-        if (oldTypeRef.current !== state.type) {
+        if (oldTypeRef.current !== state.type && state.timer) {
             if (!state.autoResumeTimer) {
                 clearTimer();
                 dispatch({ type: ActionType.paused, payload: true });
@@ -172,13 +171,13 @@ export function PomodoroProvider({ children }: Props) {
             if (state.notification) notifyPomodoro(state.type);
             oldTypeRef.current = state.type;
         }
-    }, [clearTimer, notify, notifyPomodoro, playAudio, state.autoResumeTimer, state.notification, state.sound, state.type]);
+    }, [clearTimer, notify, notifyPomodoro, playAudio, state.autoResumeTimer, state.notification, state.sound, state.timer, state.type]);
 
     const pausePomodoro = useCallback((value?: boolean) => {
-        value = value === undefined ? !state.isPaused : value
+        value = value === undefined ? !state.paused : value
         value ? clearTimer() : createTimer();
         dispatch({ type: ActionType.paused, payload: value });
-    }, [clearTimer, createTimer, state.isPaused]);
+    }, [clearTimer, createTimer, state.paused]);
 
 
     const nextPomodoro = useCallback(() => {
@@ -196,7 +195,7 @@ export function PomodoroProvider({ children }: Props) {
 
     }, [clearTimer, pausePomodoro, state.longBreakLenght, state.focusLenght, state.shortBreakLenght, state.type]);
 
-    const _dispatch: dispatchAction = useCallback((type, payload) => dispatch({ type, payload }),[]);
+    const _dispatch: dispatchAction = useCallback((type, payload) => dispatch({ type, payload }), []);
 
     const value = useMemo<ContextProps>(() => {
 
@@ -204,7 +203,7 @@ export function PomodoroProvider({ children }: Props) {
             minutes,
             seconds,
             type,
-            isPaused,
+            paused,
             focusLenght,
             shortBreakLenght,
             longBreakLenght,
@@ -216,8 +215,8 @@ export function PomodoroProvider({ children }: Props) {
 
 
         return {
-            current: { minutes, seconds, type },
-            options: { focusLenght, shortBreakLenght, longBreakLenght, untilLongBreak, isPaused, autoResumeTimer, sound, notification },
+            current: { minutes, seconds, type, paused },
+            options: { focusLenght, shortBreakLenght, longBreakLenght, untilLongBreak, autoResumeTimer, sound, notification },
             nextPomodoro,
             pausePomodoro,
             dispatch: _dispatch

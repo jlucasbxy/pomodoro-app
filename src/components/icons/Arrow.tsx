@@ -1,14 +1,10 @@
+import { IconProps } from "../../types/icon-props";
 
-
-
-interface Props {
-    color: string,
+interface Props extends IconProps{
     className?: string,
 }
 
 export default function Arrow({ color, className }: Props) {
-
-    className = className || '';
 
     return (
         <svg width="30" height="18" viewBox="0 0 30 18" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>

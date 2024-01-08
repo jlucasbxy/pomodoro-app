@@ -1,12 +1,7 @@
+import { IconProps } from "../../types/icon-props";
 
 
-interface Props {
-    color: string
-}
-
-export default function Next(props: Props) {
-
-    const { color } = props;
+export default function Next({ color }: IconProps) {
 
     return (
 

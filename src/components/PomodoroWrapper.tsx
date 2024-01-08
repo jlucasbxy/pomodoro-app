@@ -5,11 +5,9 @@ interface Props {
     children: ReactNode
 }
 
-export default function PomodoroWrapper(props: Props) {
+export default function PomodoroWrapper({ children }: Props) {
 
-    const { children } = props;
-
-    const {colors} = useColorsContext();
+    const { colors } = useColorsContext();
 
     return (
         <div className={`${colors.bgTertiary} p-12 h-screen flex items-center justify-center`}>

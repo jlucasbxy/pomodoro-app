@@ -34,35 +34,30 @@ export function ColorsProvider(props: Props) {
     }, [darkMode])
 
     useEffect(() => {
-        switch (type) {
-            case PomodoroTypes.focus:
-                setColors({
-                    bgPrimary: 'bg-red-alpha-700 dark:bg-red-alpha-700',
-                    bgSecondary: 'bg-red-alpha-100 dark:bg-red-alpha-100',
-                    bgTertiary: 'bg-red-50 dark:bg-red-950',
-                    textColor: 'text-red-900 dark:text-red-50',
-                    bdPrimary: 'border-red-900 dark:border-red-50',
-                });
-                return;
-            case PomodoroTypes.short_break:
-                setColors({
-                    bgPrimary: 'bg-green-alpha-700 dark:bg-green-alpha-700',
-                    bgSecondary: 'bg-green-alpha-100 dark:bg-green-alpha-100',
-                    bgTertiary: 'bg-green-50 dark:bg-green-950',
-                    textColor: 'text-green-900 dark:text-green-50',
-                    bdPrimary: 'border-green-900 dark:border-green-50',
-                });
-                return;
-                case PomodoroTypes.long_break:
-                    setColors({
-                    bgPrimary: 'bg-blue-alpha-700 dark:bg-blue-alpha-700',
-                    bgSecondary: 'bg-blue-alpha-100 dark:bg-blue-alpha-100',
-                    bgTertiary: 'bg-blue-50 dark:bg-blue-950',
-                    textColor: 'text-blue-900 dark:text-blue-50',
-                    bdPrimary: 'border-blue-900 dark:border-blue-50',
-                });
-                return;
+        const colorsOptions = {
+            [PomodoroTypes.focus]: {
+                bgPrimary: 'bg-red-alpha-700 dark:bg-red-alpha-700',
+                bgSecondary: 'bg-red-alpha-100 dark:bg-red-alpha-100',
+                bgTertiary: 'bg-red-50 dark:bg-red-950',
+                textColor: 'text-red-900 dark:text-red-50',
+                bdPrimary: 'border-red-900 dark:border-red-50',
+            },
+            [PomodoroTypes.short_break]: {
+                bgPrimary: 'bg-green-alpha-700 dark:bg-green-alpha-700',
+                bgSecondary: 'bg-green-alpha-100 dark:bg-green-alpha-100',
+                bgTertiary: 'bg-green-50 dark:bg-green-950',
+                textColor: 'text-green-900 dark:text-green-50',
+                bdPrimary: 'border-green-900 dark:border-green-50',
+            },
+            [PomodoroTypes.long_break]: {
+                bgPrimary: 'bg-blue-alpha-700 dark:bg-blue-alpha-700',
+                bgSecondary: 'bg-blue-alpha-100 dark:bg-blue-alpha-100',
+                bgTertiary: 'bg-blue-50 dark:bg-blue-950',
+                textColor: 'text-blue-900 dark:text-blue-50',
+                bdPrimary: 'border-blue-900 dark:border-blue-50',
+            }
         }
+        setColors(colorsOptions[type]);
     }, [setColors, type]);
 
     const value = useMemo(() => ({ colors, setColors, setDarkMode, darkMode }), [colors, darkMode]);

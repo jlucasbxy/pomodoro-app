@@ -7,7 +7,6 @@ export function useLocalStorage<T>(key: string): [T | null, Dispatch<SetStateAct
 
     const [item, setItem] = useState<T | null>(() => {
         try {
-
             const serialized = <string>localStorage.getItem(key);
             const deserialized = <T>JSON.parse(serialized);
             if (deserialized) return deserialized;
