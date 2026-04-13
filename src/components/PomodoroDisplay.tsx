@@ -15,9 +15,9 @@ export default function PomodoroDisplay({ minutes, seconds }: Props) {
     const format = (value: number) => (value <= 9 ? `0${value}` : value);
 
     return (
-        <span className={`inline-flex flex-col font-roboto text-[256px] 
-                          leading-[217.60px] ${colors.textColor} mb-4
-                          trasition-all duration-150 ease-out
+        <span className={`inline-flex flex-col font-roboto text-[clamp(5rem,32vw,16rem)] 
+                          leading-[0.85] ${colors.textColor} mb-4
+                          transition-all duration-150 ease-out
                           ${paused ? 'font-extralight' : 'font-black'}`}>
             <span>
                 {format(minutes)}

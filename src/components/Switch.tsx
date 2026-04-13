@@ -13,7 +13,7 @@ export default function Switch({ onChange, className, value }: Props) {
                         inline-flex items-center p-[2px]`}
             onClick={() => onChange(!value)}
         >
-            <span className={`w-[16px] h-[16px] trasition-all duration-150
+            <span className={`w-[16px] h-[16px] transition-all duration-150
                               ease-out inline-block rounded-full ${value ? 'translate-x-[14px]' : 'translate-x-0'} ${className || ''}`}>
             </span>
         </span>
