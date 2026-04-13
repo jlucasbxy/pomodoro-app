@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
 import { ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import { PomodoroState } from '../types/pomodoro-state';
 import { PomodoroTypes } from '../types/pomodoro-types';
@@ -51,7 +50,7 @@ function reducer(state: State, { type, payload }: Action) {
             state.seconds = state.seconds === 59 ? 0 : state.seconds + 1;
             if (!state.seconds) state.minutes++;
 
-            const isEnd = (t: PomodoroTypes, m: number) => (t === state.type && state.minutes === m && state.seconds);
+            const isEnd = (t: PomodoroTypes, m: number) => (t === state.type && state.minutes === m && state.seconds === 0);
 
             if (isEnd(PomodoroTypes.focus, state.focusLenght)) {
                 state.seconds = state.minutes = 0;
@@ -106,6 +105,8 @@ function reducer(state: State, { type, payload }: Action) {
             return { ...state }
         case ActionType.options:
             return { ...state, ...payload as PomodoroOptions }
+        default:
+            return state;
     }
 
 }
@@ -131,13 +132,19 @@ export function PomodoroProvider({ children }: Props) {
     const { playAudio } = useAudioContext();
     const { notify } = useNotification();
     const oldTypeRef = useRef(state.type);
+    const timerRef = useRef<number | null>(null);
 
     const createTimer = useCallback(() => {
+        if (timerRef.current) return;
         const interval = setInterval(() => dispatch({ type: ActionType.timer_next }), 1000);
+        timerRef.current = interval;
         dispatch({ type: ActionType.timer, payload: interval });
     }, []);
 
-    const clearTimer = useCallback(() => dispatch({ type: ActionType.timer_clear }), []);
+    const clearTimer = useCallback(() => {
+        timerRef.current = null;
+        dispatch({ type: ActionType.timer_clear });
+    }, []);
 
     const notifyPomodoro = useCallback((type: PomodoroTypes) => {
 
