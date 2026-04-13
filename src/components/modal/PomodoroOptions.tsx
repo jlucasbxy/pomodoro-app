@@ -26,9 +26,9 @@ export function PomodoroOptions({ onClose }: Props) {
 
     const handleDarkMode = useCallback((value: boolean) => setDarkMode(value), [setDarkMode]);
     const handleFocusLenght = useCallback((payload: number) => dispatch(ActionType.focus_length, payload), [dispatch]);
-    const handleUntilLongBreak = useCallback((payload: number) => dispatch(ActionType.focus_length, payload), [dispatch]);
-    const handleShortBreakLenght = useCallback((payload: number) => dispatch(ActionType.focus_length, payload), [dispatch]);
-    const handleLongBreakLenght = useCallback((payload: number) => dispatch(ActionType.focus_length, payload), [dispatch]);
+    const handleUntilLongBreak = useCallback((payload: number) => dispatch(ActionType.until_long_break, payload), [dispatch]);
+    const handleShortBreakLenght = useCallback((payload: number) => dispatch(ActionType.short_break_length, payload), [dispatch]);
+    const handleLongBreakLenght = useCallback((payload: number) => dispatch(ActionType.long_break_length, payload), [dispatch]);
     const handleAutoResumeTimer = useCallback((payload: boolean) => dispatch(ActionType.auto_resume_timer, payload), [dispatch]);
     const handleSound = useCallback((payload: boolean) => dispatch(ActionType.sound, payload), [dispatch]);
     const handleNotification = useCallback((payload: boolean) => dispatch(ActionType.notification, payload), [dispatch]);
