@@ -18,6 +18,11 @@ export function useNotification() {
     const [permission, setPermission] = useState<Permissions>();
 
     useEffect(() => {
+        if (typeof window === 'undefined' || !('Notification' in window)) {
+            setPermission(Permissions.denied);
+            return;
+        }
+
         Notification.requestPermission().then((permission) => {
             const permissions = {
                 'granted': Permissions.granted,
